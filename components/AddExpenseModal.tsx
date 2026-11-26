@@ -27,6 +27,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import CameraCaptureModal from '@/components/CameraCaptureModal'
+import ChaosSplitModal from '@/components/square/ChaosSplitModal'
+import SquareRouletteModal from '@/components/square/SquareRouletteModal'
 import { createExpense } from '@/lib/api/createExpense'
 import { labelForMatchedPhone } from '@/lib/contacts'
 import { formatAmount } from '@/lib/currency'
@@ -113,6 +115,14 @@ export default function AddExpenseModal({
   const [payerOpen, setPayerOpen] = useState(false)
   const [splitMode, setSplitMode] = useState<'equally' | 'unequally'>('equally')
   const [unequal, setUnequal] = useState<Record<string, string>>({})
+  // Gamified split modes (Figma "Agreement mode" frames): Square Roulette
+  // picks a winner who pays the whole bill; Chaos Split assigns random
+  // percentage shares.
+  const [gameSplit, setGameSplit] = useState<'none' | 'roulette' | 'chaos'>('none')
+  const [rouletteOpen, setRouletteOpen] = useState(false)
+  const [chaosOpen, setChaosOpen] = useState(false)
+  const [rouletteWinner, setRouletteWinner] = useState<string | null>(null)
+  const [chaosPct, setChaosPct] = useState<Record<string, number> | null>(null)
   const [date, setDate] = useState(new Date())
   const [dateOpen, setDateOpen] = useState(false)
   const [wheelOpen, setWheelOpen] = useState(false)
@@ -140,6 +150,11 @@ export default function AddExpenseModal({
       setPayerOpen(false)
       setSplitMode('equally')
       setUnequal({})
+      setGameSplit('none')
+      setRouletteOpen(false)
+      setChaosOpen(false)
+      setRouletteWinner(null)
+      setChaosPct(null)
       setDate(new Date())
       setDateOpen(false)
       setWheelOpen(false)
@@ -252,7 +267,35 @@ export default function AddExpenseModal({
         .map(f => ({ phone: f.phone, name: f.name }))
       let expenseId: string | undefined
 
-      if (inviteEntries.length > 0) {
+      if (gameSplit === 'roulette' && rouletteWinner) {
+        // Winner pays the whole bill — everyone else shares equally.
+        const created = await createExpense({
+          title: title.trim(),
+          amount: amountNum,
+          paid_by: rouletteWinner,
+          participants: participantIds,
+          category: category.id,
+          split_type: 'equally',
+          note: note.trim() || null,
+          date: fmtIso(date),
+          group_id: groupId ?? null,
+        })
+        expenseId = created.id
+      } else if (gameSplit === 'chaos' && chaosPct) {
+        const created = await createExpense({
+          title: title.trim(),
+          amount: amountNum,
+          paid_by: payer === 'me' ? user.id : payer,
+          participants: participantIds,
+          category: category.id,
+          split_type: 'percentage',
+          percentages: chaosPct,
+          note: note.trim() || null,
+          date: fmtIso(date),
+          group_id: groupId ?? null,
+        })
+        expenseId = created.id
+      } else if (inviteEntries.length > 0) {
         const res = await createExpenseWithInvites({
           title: title.trim(),
           amount: amountNum,
@@ -310,6 +353,9 @@ export default function AddExpenseModal({
     payer,
     category.id,
     receipts,
+    gameSplit,
+    rouletteWinner,
+    chaosPct,
     onClose,
     onSuccess,
   ])
@@ -528,17 +574,87 @@ export default function AddExpenseModal({
             <TouchableOpacity style={st.pill} onPress={() => setPayerOpen(true)}>
               {myAvatar ? <Image source={{ uri: myAvatar }} style={st.chipAvatar} /> : null}
               <Text style={st.pillText}>
-                {payer === 'me' ? 'You' : (friends.find(f => f.id === payer)?.name ?? 'Someone')}
+                {gameSplit === 'roulette' && rouletteWinner
+                  ? (allPeople.find(p => p.id === rouletteWinner)?.name ?? 'Winner')
+                  : payer === 'me'
+                    ? 'You'
+                    : (friends.find(f => f.id === payer)?.name ?? 'Someone')}
               </Text>
             </TouchableOpacity>
             <Text style={st.paidLabel}>split</Text>
             <TouchableOpacity
               style={st.pill}
-              onPress={() => setSplitMode(m => (m === 'equally' ? 'unequally' : 'equally'))}
+              onPress={() => {
+                // cycle: equally → unequally → square roulette → chaos split → equally
+                if (splitMode === 'equally') setSplitMode('unequally')
+                else if (splitMode === 'unequally') {
+                  setGameSplit('roulette')
+                  setRouletteOpen(true)
+                } else if (gameSplit === 'roulette') {
+                  setGameSplit('chaos')
+                  setChaosOpen(true)
+                } else {
+                  setGameSplit('none')
+                  setSplitMode('equally')
+                }
+              }}
             >
-              <Text style={st.pillText}>{splitMode}</Text>
+              <Text style={st.pillText}>
+                {gameSplit === 'roulette'
+                  ? 'square roulette'
+                  : gameSplit === 'chaos'
+                    ? 'chaos split'
+                    : splitMode}
+              </Text>
             </TouchableOpacity>
           </View>
+
+          {/* Gamified split pills (Figma 3:60146 / 3:60621) */}
+          <View style={st.gameRow}>
+            <TouchableOpacity
+              style={[st.gamePill, st.gamePillGreen]}
+              onPress={() => {
+                if (friends.some(f => f.invite)) {
+                  setError('Game splits need everyone on SquaredSplit — remove invites first.')
+                  return
+                }
+                setRouletteOpen(true)
+              }}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="aperture" size={16} color="#3D4520" />
+              <Text style={[st.gamePillText, { color: '#3D4520' }]}>Square Roulette</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[st.gamePill, st.gamePillBlue]}
+              onPress={() => {
+                if (friends.some(f => f.invite)) {
+                  setError('Game splits need everyone on SquaredSplit — remove invites first.')
+                  return
+                }
+                setChaosOpen(true)
+              }}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="close" size={16} color="#2B4C7E" />
+              <Text style={[st.gamePillText, { color: '#2B4C7E' }]}>Chaos Split</Text>
+            </TouchableOpacity>
+          </View>
+          {gameSplit === 'roulette' && rouletteWinner && (
+            <Text style={st.gameSummary}>
+              {allPeople.find(p => p.id === rouletteWinner)?.name ?? 'The winner'} pays the whole
+              bill — everyone splits equally.
+            </Text>
+          )}
+          {gameSplit === 'chaos' && chaosPct && (
+            <Text style={st.gameSummary}>
+              Chaos shares:{' '}
+              {allPeople
+                .filter(p => p.id && chaosPct[p.id] !== undefined)
+                .map(p => `${p.name} ${chaosPct[p.id!]}%`)
+                .join(' · ')}
+            </Text>
+          )}
 
           {splitMode === 'unequally' ? (
             <View style={st.unequalWrap}>
@@ -811,6 +927,37 @@ export default function AddExpenseModal({
           </Pressable>
         </Modal>
 
+        {/* ── square games ── */}
+        <SquareRouletteModal
+          visible={rouletteOpen}
+          participants={allPeople
+            .filter(p => !!p.id)
+            .map(p => ({ id: p.id as string, name: p.name, avatarUrl: p.avatarUrl ?? null }))}
+          onClose={() => setRouletteOpen(false)}
+          onSave={winnerId => {
+            setRouletteWinner(winnerId)
+            setGameSplit('roulette')
+            setPayer(winnerId)
+            setSplitMode('equally')
+            setRouletteOpen(false)
+            setUnequal({})
+          }}
+        />
+        <ChaosSplitModal
+          visible={chaosOpen}
+          participants={allPeople
+            .filter(p => !!p.id)
+            .map(p => ({ id: p.id as string, name: p.name, avatarUrl: p.avatarUrl ?? null }))}
+          onClose={() => setChaosOpen(false)}
+          onSave={pct => {
+            setChaosPct(pct)
+            setGameSplit('chaos')
+            setSplitMode('equally')
+            setChaosOpen(false)
+            setUnequal({})
+          }}
+        />
+
         {/* ── camera ── */}
         <CameraCaptureModal
           visible={cameraOpen}
@@ -1028,6 +1175,26 @@ const st = StyleSheet.create({
   catOptionActive: { backgroundColor: '#F7F0BE', borderColor: '#F7F0BE' },
   catOptionLabel: { fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: '#141414' },
   paidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 28 },
+  gameRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  gamePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    height: 42,
+    paddingHorizontal: 16,
+    borderRadius: 21,
+    borderWidth: 1,
+  },
+  gamePillGreen: { backgroundColor: '#EAF0CB', borderColor: '#D6E0A8' },
+  gamePillBlue: { backgroundColor: '#D6E7FB', borderColor: '#B7D2F2' },
+  gamePillText: { fontFamily: 'Nunito_700Bold', fontSize: 14 },
+  gameSummary: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 13,
+    lineHeight: 18,
+    color: '#6B6B6B',
+    marginTop: 10,
+  },
   paidLabel: { fontSize: 19, fontFamily: 'Nunito_400Regular', color: '#141414' },
   pill: {
     flexDirection: 'row',

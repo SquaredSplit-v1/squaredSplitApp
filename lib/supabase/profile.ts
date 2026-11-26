@@ -46,18 +46,31 @@ export async function getProfile(userId: string) {
 /**
  * Upload avatar to Supabase Storage and return its public URL.
  * Bucket: avatars — must exist with public read policy in Supabase dashboard.
+ *
+ * React Native note: supabase-js cannot PUT a plain Blob through the RN
+ * network stack ("Network request failed") — the upload must go through a
+ * FormData file descriptor so RN's XHR builds the multipart body. The
+ * extension/MIME is derived defensively: Android URIs often lack an
+ * extension, and HEIC isn't in the bucket's allowed mime types, so unknown
+ * sources are re-labeled as JPEG (the picker re-encodes edited crops to
+ * JPEG/PNG anyway).
  */
 export async function uploadAvatar(userId: string, localUri: string): Promise<string | null> {
   try {
-    const ext = localUri.split('.').pop() ?? 'jpg'
+    const ext = /\.png$/i.test(localUri) ? 'png' : /\.webp$/i.test(localUri) ? 'webp' : 'jpg'
+    const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
     const path = `${userId}/avatar.${ext}`
 
-    const response = await fetch(localUri)
-    const blob = await response.blob()
+    const formData = new FormData()
+    formData.append('file', {
+      uri: localUri,
+      name: `avatar.${ext}`,
+      type: mime,
+    } as unknown as Blob)
 
-    const { error } = await supabase.storage
-      .from('avatars')
-      .upload(path, blob, { upsert: true, contentType: `image/${ext}` })
+    const { error } = await supabase.storage.from('avatars').upload(path, formData, {
+      upsert: true,
+    })
 
     if (error) {
       console.warn('[uploadAvatar] upload failed:', error.message)

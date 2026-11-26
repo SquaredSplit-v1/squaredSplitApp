@@ -1,9 +1,11 @@
+import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -99,6 +101,39 @@ export default function FriendDetailScreen() {
     if (!userId || !friendId) return
     void fetchSharedExpenses(userId, friendId)
   }, [userId, friendId, fetchSharedExpenses])
+
+  // ── Badges (Figma 3:59151 chips + 3:59923 history) ────────────────────────
+  // "The Flash" — the friend got squared up (one entry per settled debt).
+  // "Sugar Parent" — the friend paid for more shared expenses than you did.
+  const badges = useMemo(() => {
+    const flashEntries = sharedExpenses.filter(e => e.paidBy !== userId && e.isSettled)
+    const friendPaid = sharedExpenses.filter(e => e.paidBy !== userId).length
+    const youPaid = sharedExpenses.filter(e => e.paidBy === userId).length
+    const list: { id: string; icon: string; label: string; detail: string }[] = []
+    if (flashEntries.length > 0) {
+      list.push({
+        id: 'flash',
+        icon: 'flash',
+        label: 'The Flash',
+        detail: 'for being the first to square up',
+      })
+    }
+    if (friendPaid > youPaid && friendPaid > 0) {
+      list.push({
+        id: 'sugar',
+        icon: 'heart',
+        label: 'Sugar Parent',
+        detail: 'for making the most expenses',
+      })
+    }
+    return list
+  }, [sharedExpenses, userId])
+
+  const flashCount = useMemo(
+    () => sharedExpenses.filter(e => e.paidBy !== userId && e.isSettled).length,
+    [sharedExpenses, userId]
+  )
+  const [showBadges, setShowBadges] = useState(false)
 
   // Whiteboard note
   useEffect(() => {
@@ -389,6 +424,21 @@ export default function FriendDetailScreen() {
             </View>
           </View>
           <Text style={styles.friendName}>{resolvedName}</Text>
+          {badges.length > 0 && (
+            <TouchableOpacity style={styles.badgeRow} onPress={() => setShowBadges(true)}>
+              {badges.slice(0, 3).map(b => (
+                <View key={b.id} style={styles.badgeChip}>
+                  <Ionicons
+                    name={b.icon as keyof typeof Ionicons.glyphMap}
+                    size={12}
+                    color="#3273CD"
+                  />
+                  <Text style={styles.badgeChipText}>{b.label}</Text>
+                </View>
+              ))}
+              <Ionicons name="chevron-forward" size={15} color="#6B6B6B" />
+            </TouchableOpacity>
+          )}
           <View style={styles.divider} />
         </View>
 
@@ -430,6 +480,52 @@ export default function FriendDetailScreen() {
         </View>
       </ScrollView>
 
+      {/* ── Badge history (Figma 3:59923) ── */}
+      <Modal
+        visible={showBadges}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowBadges(false)}
+      >
+        <View style={styles.badgeModalOverlay}>
+          <View style={styles.badgeModalSheet}>
+            <View style={styles.badgeModalHead}>
+              <TouchableOpacity onPress={() => setShowBadges(false)} hitSlop={8}>
+                <Text style={styles.badgeModalBack}>{'< Back'}</Text>
+              </TouchableOpacity>
+              <Text style={styles.badgeModalTitle}>Group badges</Text>
+              <View style={{ width: 50 }} />
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {badges.length === 0 ? (
+                <Text style={styles.badgeEmpty}>No badges yet — square up to earn one!</Text>
+              ) : (
+                badges.map(b => (
+                  <View key={b.id} style={styles.badgeEntry}>
+                    <Text style={styles.badgeEntryName}>{resolvedName}</Text>
+                    {[...Array(b.id === 'flash' ? Math.min(flashCount, 4) : 1)].map((_, i) => (
+                      <View key={i} style={styles.badgeLine}>
+                        <Ionicons
+                          name={b.icon as keyof typeof Ionicons.glyphMap}
+                          size={14}
+                          color="#3273CD"
+                        />
+                        <Text style={styles.badgeLineText}>
+                          <Text style={{ color: '#3273CD', fontFamily: 'Nunito_700Bold' }}>
+                            {b.label}
+                          </Text>{' '}
+                          {b.detail}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                ))
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
       <View style={[styles.fabWrap, { bottom: insets.bottom + 16 }]}>
         <AddExpenseButton onPress={() => setAddExpenseVisible(true)} />
       </View>
@@ -445,6 +541,82 @@ export default function FriendDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+  badgeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  badgeChipText: {
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    color: '#141414',
+  },
+  badgeModalOverlay: {
+    flex: 1,
+    backgroundColor: '#F3F4F5',
+    paddingTop: 54,
+  },
+  badgeModalSheet: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  badgeModalHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  badgeModalBack: {
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 17,
+    color: '#3273CD',
+  },
+  badgeModalTitle: {
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 19,
+    color: '#141414',
+  },
+  badgeEmpty: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 14,
+    color: '#6B6B6B',
+    textAlign: 'center',
+    marginTop: 40,
+  },
+  badgeEntry: {
+    marginBottom: 22,
+  },
+  badgeEntryName: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 17,
+    color: '#141414',
+    marginBottom: 8,
+  },
+  badgeLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingLeft: 10,
+    marginBottom: 8,
+  },
+  badgeLineText: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 14,
+    color: '#141414',
+    flex: 1,
+  },
   screen: { flex: 1, backgroundColor: '#FFFFFF' },
   scroll: { paddingHorizontal: 20 },
   centered: {

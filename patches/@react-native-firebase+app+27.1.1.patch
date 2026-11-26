@@ -1,0 +1,889 @@
+diff --git a/node_modules/@react-native-firebase/app/android/build.gradle b/node_modules/@react-native-firebase/app/android/build.gradle
+index aef8e6c..c29dab9 100644
+--- a/node_modules/@react-native-firebase/app/android/build.gradle
++++ b/node_modules/@react-native-firebase/app/android/build.gradle
+@@ -26,7 +26,10 @@ plugins {
+ apply plugin: "org.jetbrains.kotlin.android"
+ 
+ def packageJson = PackageJson.getForProject(project)
+-def firebaseBomVersion = packageJson['sdkVersions']['android']['firebase']
++// PATCH (patch-package): pin Firebase BoM to 34.6.0. The package.json default
++// (35.0.2 -> firebase-auth 25.0.0) ships Kotlin 2.4-built metadata that the
++// SDK 54 Kotlin toolchain cannot read. BoM 34.6.0 -> firebase-auth 24.0.1.
++def firebaseBomVersion = '34.6.0'
+ def playServicesAuthVersion = packageJson['sdkVersions']['android']['playServicesAuth']
+ def jsonMinSdk = packageJson['sdkVersions']['android']['minSdk']
+ def jsonTargetSdk = packageJson['sdkVersions']['android']['targetSdk']
+diff --git a/node_modules/@react-native-firebase/app/android/build/.transforms/f2fecba480a20d4a5fd5f900f9d68130/results.bin b/node_modules/@react-native-firebase/app/android/build/.transforms/f2fecba480a20d4a5fd5f900f9d68130/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/.transforms/f2fecba480a20d4a5fd5f900f9d68130/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/@react-native-firebase/app/android/build/.transforms/f2fecba480a20d4a5fd5f900f9d68130/transformed/classes/classes_dex/classes.dex b/node_modules/@react-native-firebase/app/android/build/.transforms/f2fecba480a20d4a5fd5f900f9d68130/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..ead9224
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/.transforms/f2fecba480a20d4a5fd5f900f9d68130/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/generated/source/buildConfig/debug/io/invertase/firebase/BuildConfig.java b/node_modules/@react-native-firebase/app/android/build/generated/source/buildConfig/debug/io/invertase/firebase/BuildConfig.java
+new file mode 100644
+index 0000000..7998ed6
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/generated/source/buildConfig/debug/io/invertase/firebase/BuildConfig.java
+@@ -0,0 +1,12 @@
++/**
++ * Automatically generated file. DO NOT MODIFY
++ */
++package io.invertase.firebase;
++
++public final class BuildConfig {
++  public static final boolean DEBUG = Boolean.parseBoolean("true");
++  public static final String LIBRARY_PACKAGE_NAME = "io.invertase.firebase";
++  public static final String BUILD_TYPE = "debug";
++  // Field from default config.
++  public static final String FIREBASE_JSON_RAW = "{}";
++}
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml b/node_modules/@react-native-firebase/app/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
+new file mode 100644
+index 0000000..93b68de
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools"
++    package="io.invertase.firebase" >
++
++    <uses-sdk android:minSdkVersion="24" />
++
++    <application>
++        <meta-data
++            android:name="app_data_collection_default_enabled"
++            android:value="true" />
++
++        <service
++            android:name="com.google.firebase.components.ComponentDiscoveryService"
++            android:directBootAware="true"
++            android:exported="false"
++            tools:targetApi="n" >
++            <meta-data
++                android:name="com.google.firebase.components:io.invertase.firebase.app.ReactNativeFirebaseAppRegistrar"
++                android:value="com.google.firebase.components.ComponentRegistrar" />
++        </service>
++
++        <provider
++            android:name="io.invertase.firebase.app.ReactNativeFirebaseAppInitProvider"
++            android:authorities="dollar_openBracket_applicationId_closeBracket.reactnativefirebaseappinitprovider"
++            android:exported="false"
++            android:initOrder="99" /> <!-- Firebase = 100, using 99 to run after Firebase initialises (highest first) -->
++    </application>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json b/node_modules/@react-native-firebase/app/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
+new file mode 100644
+index 0000000..635500a
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
+@@ -0,0 +1,18 @@
++{
++  "version": 3,
++  "artifactType": {
++    "type": "AAPT_FRIENDLY_MERGED_MANIFESTS",
++    "kind": "Directory"
++  },
++  "applicationId": "io.invertase.firebase",
++  "variantName": "debug",
++  "elements": [
++    {
++      "type": "SINGLE",
++      "filters": [],
++      "attributes": [],
++      "outputFile": "AndroidManifest.xml"
++    }
++  ],
++  "elementType": "File"
++}
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties b/node_modules/@react-native-firebase/app/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
+new file mode 100644
+index 0000000..1211b1e
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
+@@ -0,0 +1,6 @@
++aarFormatVersion=1.0
++aarMetadataVersion=1.0
++minCompileSdk=1
++minCompileSdkExtension=0
++minAndroidGradlePluginVersion=1.0.0
++coreLibraryDesugaringEnabled=false
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json b/node_modules/@react-native-firebase/app/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+new file mode 100644
+index 0000000..9e26dfe
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+@@ -0,0 +1 @@
++{}
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/@react-native-firebase/app/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
+new file mode 100644
+index 0000000..ea6dcfa
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/@react-native-firebase/app/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
+new file mode 100644
+index 0000000..65b2fea
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt b/node_modules/@react-native-firebase/app/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+new file mode 100644
+index 0000000..72f9ea3
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+@@ -0,0 +1 @@
++#Tue Nov 24 01:14:35 IST 2026
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+new file mode 100644
+index 0000000..9b25a98
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/build/generated/res/resValues/debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/build/generated/res/resValues/debug"/></dataSet><mergedItems/></merger>
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugAssets/merger.xml b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugAssets/merger.xml
+new file mode 100644
+index 0000000..f1ff015
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugAssets/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/assets"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/debug/assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/build/intermediates/shader_assets/debug/compileDebugShaders/out"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+new file mode 100644
+index 0000000..e6f2f68
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/jniLibs"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/debug/jniLibs"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugShaders/merger.xml b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+new file mode 100644
+index 0000000..115edd7
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/shaders"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/debug/shaders"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/facebook/fbreact/specs/NativeRNFBTurboAppSpec.class b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/facebook/fbreact/specs/NativeRNFBTurboAppSpec.class
+new file mode 100644
+index 0000000..d475891
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/facebook/fbreact/specs/NativeRNFBTurboAppSpec.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/facebook/fbreact/specs/NativeRNFBTurboUtilsSpec.class b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/facebook/fbreact/specs/NativeRNFBTurboUtilsSpec.class
+new file mode 100644
+index 0000000..5ed5c06
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/facebook/fbreact/specs/NativeRNFBTurboUtilsSpec.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/BuildConfig.class b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/BuildConfig.class
+new file mode 100644
+index 0000000..115628b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/BuildConfig.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/app/ReactNativeFirebaseVersion.class b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/app/ReactNativeFirebaseVersion.class
+new file mode 100644
+index 0000000..ff9cd4b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/app/ReactNativeFirebaseVersion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/common/ReactNativeFirebaseInitProvider.class b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/common/ReactNativeFirebaseInitProvider.class
+new file mode 100644
+index 0000000..8d6d462
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/io/invertase/firebase/common/ReactNativeFirebaseInitProvider.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt b/node_modules/@react-native-firebase/app/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+new file mode 100644
+index 0000000..78ac5b8
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+@@ -0,0 +1,2 @@
++R_DEF: Internal format may change without notice
++local
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt b/node_modules/@react-native-firebase/app/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
+new file mode 100644
+index 0000000..b8390c2
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
+@@ -0,0 +1,46 @@
++1<?xml version="1.0" encoding="utf-8"?>
++2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++3    xmlns:tools="http://schemas.android.com/tools"
++4    package="io.invertase.firebase" >
++5
++6    <uses-sdk android:minSdkVersion="24" />
++7
++8    <application>
++8-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:6:3-23:17
++9        <meta-data
++10            android:name="app_data_collection_default_enabled"
++10-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:7:16-66
++11            android:value="true" />
++11-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:7:67-126
++12
++13        <service
++13-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:8:5-17:15
++14            android:name="com.google.firebase.components.ComponentDiscoveryService"
++14-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:9:7-78
++15            android:directBootAware="true"
++15-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:10:7-37
++16            android:exported="false"
++16-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:11:7-31
++17            tools:targetApi="n" >
++17-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:12:7-26
++18            <meta-data
++18-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:14:7-16:77
++19                android:name="com.google.firebase.components:io.invertase.firebase.app.ReactNativeFirebaseAppRegistrar"
++19-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:15:9-112
++20                android:value="com.google.firebase.components.ComponentRegistrar" />
++20-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:16:9-74
++21        </service>
++22
++23        <provider
++23-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:18:5-22:32
++24            android:name="io.invertase.firebase.app.ReactNativeFirebaseAppInitProvider"
++24-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:19:7-82
++25            android:authorities="${applicationId}.reactnativefirebaseappinitprovider"
++25-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:20:7-80
++26            android:exported="false"
++26-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:21:7-31
++27            android:initOrder="99" /> <!-- Firebase = 100, using 99 to run after Firebase initialises (highest first) -->
++27-->/Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:22:7-29
++28    </application>
++29
++30</manifest>
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml b/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
+new file mode 100644
+index 0000000..d6fbb89
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools"
++    package="io.invertase.firebase" >
++
++    <uses-sdk android:minSdkVersion="24" />
++
++    <application>
++        <meta-data
++            android:name="app_data_collection_default_enabled"
++            android:value="true" />
++
++        <service
++            android:name="com.google.firebase.components.ComponentDiscoveryService"
++            android:directBootAware="true"
++            android:exported="false"
++            tools:targetApi="n" >
++            <meta-data
++                android:name="com.google.firebase.components:io.invertase.firebase.app.ReactNativeFirebaseAppRegistrar"
++                android:value="com.google.firebase.components.ComponentRegistrar" />
++        </service>
++
++        <provider
++            android:name="io.invertase.firebase.app.ReactNativeFirebaseAppInitProvider"
++            android:authorities="${applicationId}.reactnativefirebaseappinitprovider"
++            android:exported="false"
++            android:initOrder="99" /> <!-- Firebase = 100, using 99 to run after Firebase initialises (highest first) -->
++    </application>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json b/node_modules/@react-native-firebase/app/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
+new file mode 100644
+index 0000000..0637a08
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
+@@ -0,0 +1 @@
++[]
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt b/node_modules/@react-native-firebase/app/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+new file mode 100644
+index 0000000..08f4ebe
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+@@ -0,0 +1 @@
++0 Warning/Error
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/@react-native-firebase/app/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
+new file mode 100644
+index 0000000..04679e1
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/@react-native-firebase/app/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+new file mode 100644
+index 0000000..b22a75e
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+@@ -0,0 +1 @@
++io.invertase.firebase
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
+new file mode 100644
+index 0000000..abdadc1
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
+new file mode 100644
+index 0000000..73fef3b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len
+new file mode 100644
+index 0000000..a1e3d7d
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len
+new file mode 100644
+index 0000000..b31f54b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
+new file mode 100644
+index 0000000..d1c844d
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
+new file mode 100644
+index 0000000..c5aeb1a
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
+new file mode 100644
+index 0000000..2af5f21
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
+new file mode 100644
+index 0000000..f22d21e
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len
+new file mode 100644
+index 0000000..e8e6150
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len
+new file mode 100644
+index 0000000..1b7c1f8
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
+new file mode 100644
+index 0000000..10e3b98
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
+new file mode 100644
+index 0000000..7174cd5
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
+new file mode 100644
+index 0000000..66ef582
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
+new file mode 100644
+index 0000000..f22d21e
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len
+new file mode 100644
+index 0000000..e8e6150
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len
+new file mode 100644
+index 0000000..1b7c1f8
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
+new file mode 100644
+index 0000000..84a5d08
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
+new file mode 100644
+index 0000000..7174cd5
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
+new file mode 100644
+index 0000000..66ef582
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
+new file mode 100644
+index 0000000..3dbed90
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len
+new file mode 100644
+index 0000000..e8e6150
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len
+new file mode 100644
+index 0000000..1b7c1f8
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
+new file mode 100644
+index 0000000..84a5d08
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
+new file mode 100644
+index 0000000..d5a11e3
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
+new file mode 100644
+index 0000000..e693a07
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
+new file mode 100644
+index 0000000..2437ba9
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len
+new file mode 100644
+index 0000000..5056da0
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len
+new file mode 100644
+index 0000000..b8872cd
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
+new file mode 100644
+index 0000000..f4b0dcb
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
+new file mode 100644
+index 0000000..59d7a8e
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
+new file mode 100644
+index 0000000..9584eb7
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
+new file mode 100644
+index 0000000..73fef3b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len
+new file mode 100644
+index 0000000..a1e3d7d
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len
+new file mode 100644
+index 0000000..b31f54b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
+new file mode 100644
+index 0000000..0d4afbf
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
+new file mode 100644
+index 0000000..c5aeb1a
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab
+new file mode 100644
+index 0000000..01498ac
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream
+new file mode 100644
+index 0000000..9a0d214
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len
+new file mode 100644
+index 0000000..4245b03
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len
+new file mode 100644
+index 0000000..fd5292d
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at
+new file mode 100644
+index 0000000..ff9ca8b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i
+new file mode 100644
+index 0000000..a5a3352
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab
+new file mode 100644
+index 0000000..254f257
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream
+new file mode 100644
+index 0000000..ffd26db
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len
+new file mode 100644
+index 0000000..ab1f3a3
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len
+new file mode 100644
+index 0000000..fa606b6
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at
+new file mode 100644
+index 0000000..d2777fd
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i
+new file mode 100644
+index 0000000..53a3e2a
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
+new file mode 100644
+index 0000000..4d35fc9
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
+@@ -0,0 +1,2 @@
++22
++0
+\ No newline at end of file
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
+new file mode 100644
+index 0000000..7045dd2
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
+new file mode 100644
+index 0000000..73fef3b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len
+new file mode 100644
+index 0000000..a1e3d7d
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len
+new file mode 100644
+index 0000000..b31f54b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
+new file mode 100644
+index 0000000..af73654
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
+new file mode 100644
+index 0000000..c5aeb1a
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
+new file mode 100644
+index 0000000..e909c97
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
+new file mode 100644
+index 0000000..69efd67
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
+new file mode 100644
+index 0000000..2647ad1
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
+new file mode 100644
+index 0000000..b31f54b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
+new file mode 100644
+index 0000000..4e4a289
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i
+new file mode 100644
+index 0000000..d3635c2
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab
+new file mode 100644
+index 0000000..3e55d77
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
+new file mode 100644
+index 0000000..d26180b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len
+new file mode 100644
+index 0000000..aba9e66
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len
+new file mode 100644
+index 0000000..7069d6a
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
+new file mode 100644
+index 0000000..f99c0b2
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
+new file mode 100644
+index 0000000..6512a68
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
+new file mode 100644
+index 0000000..075e399
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
+new file mode 100644
+index 0000000..36154f5
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
+new file mode 100644
+index 0000000..97479b0
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/@react-native-firebase/app/android/build/outputs/logs/manifest-merger-debug-report.txt
+new file mode 100644
+index 0000000..17f1b68
+--- /dev/null
++++ b/node_modules/@react-native-firebase/app/android/build/outputs/logs/manifest-merger-debug-report.txt
+@@ -0,0 +1,54 @@
++-- Merging decision tree log ---
++meta-data#app_data_collection_default_enabled
++INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:7:5-128
++	android:value
++		INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:7:67-126
++	android:name
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:7:16-66
++manifest
++ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:2:1-24:12
++INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:2:1-24:12
++	package
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:4:3-34
++		INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml
++	xmlns:tools
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:3:3-49
++	xmlns:android
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:2:11-69
++application
++ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:6:3-23:17
++service#com.google.firebase.components.ComponentDiscoveryService
++ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:8:5-17:15
++	android:exported
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:11:7-31
++	tools:targetApi
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:12:7-26
++	android:directBootAware
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:10:7-37
++	android:name
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:9:7-78
++meta-data#com.google.firebase.components:io.invertase.firebase.app.ReactNativeFirebaseAppRegistrar
++ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:14:7-16:77
++	android:value
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:16:9-74
++	android:name
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:15:9-112
++provider#io.invertase.firebase.app.ReactNativeFirebaseAppInitProvider
++ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:18:5-22:32
++	android:authorities
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:20:7-80
++	android:exported
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:21:7-31
++	android:initOrder
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:22:7-29
++	android:name
++		ADDED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml:19:7-82
++uses-sdk
++INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
++INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml
++INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml
++	android:targetSdkVersion
++		INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml
++	android:minSdkVersion
++		INJECTED from /Users/basanth/projects/squaredSplitApp/node_modules/@react-native-firebase/app/android/src/main/AndroidManifest.xml
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/@react-native-firebase/app/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
+new file mode 100644
+index 0000000..0cda177
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/META-INF/react-native-firebase_app_debug.kotlin_module b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/META-INF/react-native-firebase_app_debug.kotlin_module
+new file mode 100644
+index 0000000..9dbc290
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/META-INF/react-native-firebase_app_debug.kotlin_module differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/NativeRNFBTurboApp$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/NativeRNFBTurboApp$Companion.class
+new file mode 100644
+index 0000000..27df909
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/NativeRNFBTurboApp$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/NativeRNFBTurboApp.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/NativeRNFBTurboApp.class
+new file mode 100644
+index 0000000..db2eec1
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/NativeRNFBTurboApp.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseApp$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseApp$Companion.class
+new file mode 100644
+index 0000000..cc8f299
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseApp$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseApp.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseApp.class
+new file mode 100644
+index 0000000..7a2953f
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseApp.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppInitProvider.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppInitProvider.class
+new file mode 100644
+index 0000000..56fab98
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppInitProvider.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppPackage.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppPackage.class
+new file mode 100644
+index 0000000..de61e82
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppPackage.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppRegistrar.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppRegistrar.class
+new file mode 100644
+index 0000000..e0b019f
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/app/ReactNativeFirebaseAppRegistrar.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RCTConvertFirebase$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RCTConvertFirebase$Companion.class
+new file mode 100644
+index 0000000..1ceec24
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RCTConvertFirebase$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RCTConvertFirebase.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RCTConvertFirebase.class
+new file mode 100644
+index 0000000..a607d68
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RCTConvertFirebase.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RNFBHandleCollisionException.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RNFBHandleCollisionException.class
+new file mode 100644
+index 0000000..f5c30f8
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RNFBHandleCollisionException.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RNFBHandleMap.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RNFBHandleMap.class
+new file mode 100644
+index 0000000..bde480b
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/RNFBHandleMap.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEvent.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEvent.class
+new file mode 100644
+index 0000000..d2b195e
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEvent.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEventEmitter$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEventEmitter$Companion.class
+new file mode 100644
+index 0000000..a88dcd1
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEventEmitter$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEventEmitter.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEventEmitter.class
+new file mode 100644
+index 0000000..7a1ebc9
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseEventEmitter.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseJSON$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseJSON$Companion.class
+new file mode 100644
+index 0000000..17cf2ad
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseJSON$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseJSON.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseJSON.class
+new file mode 100644
+index 0000000..0cd4a91
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseJSON.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseMeta$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseMeta$Companion.class
+new file mode 100644
+index 0000000..8f2286f
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseMeta$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseMeta.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseMeta.class
+new file mode 100644
+index 0000000..8d94136
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseMeta.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseModule$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseModule$Companion.class
+new file mode 100644
+index 0000000..4e9b995
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseModule$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseModule.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseModule.class
+new file mode 100644
+index 0000000..c4996b5
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebaseModule.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebasePreferences$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebasePreferences$Companion.class
+new file mode 100644
+index 0000000..2aa988a
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebasePreferences$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebasePreferences.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebasePreferences.class
+new file mode 100644
+index 0000000..04ca9e1
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/ReactNativeFirebasePreferences.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/SharedUtils$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/SharedUtils$Companion.class
+new file mode 100644
+index 0000000..e81d37d
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/SharedUtils$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/SharedUtils.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/SharedUtils.class
+new file mode 100644
+index 0000000..d867f62
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/SharedUtils.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/TaskExecutorService$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/TaskExecutorService$Companion.class
+new file mode 100644
+index 0000000..a75f6da
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/TaskExecutorService$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/TaskExecutorService.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/TaskExecutorService.class
+new file mode 100644
+index 0000000..a836712
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/TaskExecutorService.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebaseModule.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebaseModule.class
+new file mode 100644
+index 0000000..fc2bb27
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebaseModule.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebasePreferences$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebasePreferences$Companion.class
+new file mode 100644
+index 0000000..9aeebbf
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebasePreferences$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebasePreferences.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebasePreferences.class
+new file mode 100644
+index 0000000..1a14444
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/common/UniversalFirebasePreferences.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/ContextProvider.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/ContextProvider.class
+new file mode 100644
+index 0000000..752bb46
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/ContextProvider.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/NativeError.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/NativeError.class
+new file mode 100644
+index 0000000..67773e5
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/NativeError.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/NativeEvent.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/NativeEvent.class
+new file mode 100644
+index 0000000..fbe8b04
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/interfaces/NativeEvent.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/utils/NativeRNFBTurboUtils$Companion.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/utils/NativeRNFBTurboUtils$Companion.class
+new file mode 100644
+index 0000000..3095965
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/utils/NativeRNFBTurboUtils$Companion.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/utils/NativeRNFBTurboUtils.class b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/utils/NativeRNFBTurboUtils.class
+new file mode 100644
+index 0000000..5b7e032
+Binary files /dev/null and b/node_modules/@react-native-firebase/app/android/build/tmp/kotlin-classes/debug/io/invertase/firebase/utils/NativeRNFBTurboUtils.class differ
+diff --git a/node_modules/@react-native-firebase/app/android/src/reactnative/java/io/invertase/firebase/common/ReactNativeFirebaseModule.kt b/node_modules/@react-native-firebase/app/android/src/reactnative/java/io/invertase/firebase/common/ReactNativeFirebaseModule.kt
+index 2134290..1ea213e 100644
+--- a/node_modules/@react-native-firebase/app/android/src/reactnative/java/io/invertase/firebase/common/ReactNativeFirebaseModule.kt
++++ b/node_modules/@react-native-firebase/app/android/src/reactnative/java/io/invertase/firebase/common/ReactNativeFirebaseModule.kt
+@@ -108,7 +108,7 @@ open class ReactNativeFirebaseModule(
+       if (resolver != null) {
+         userInfoMap.putMap("resolver", resolver)
+       }
+-      promise!!.reject(code, message, userInfoMap)
++      promise!!.reject(code ?: "unknown", message, userInfoMap)
+     }
+ 
+     @JvmStatic
+@@ -120,7 +120,7 @@ open class ReactNativeFirebaseModule(
+       val userInfoMap = Arguments.createMap()
+       userInfoMap.putString("code", code)
+       userInfoMap.putString("message", message)
+-      promise!!.reject(code, message, userInfoMap)
++      promise!!.reject(code ?: "unknown", message, userInfoMap)
+     }
+ 
+     @JvmStatic
+@@ -134,7 +134,7 @@ open class ReactNativeFirebaseModule(
+       userInfoMap.putString("code", code)
+       userInfoMap.putString("message", message)
+       userInfoMap.putString("nativeErrorMessage", nativeErrorMessage)
+-      promise!!.reject(code, message, userInfoMap)
++      promise!!.reject(code ?: "unknown", message, userInfoMap)
+     }
+   }
+ }

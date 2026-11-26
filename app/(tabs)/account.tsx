@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import * as ImagePicker from 'expo-image-picker'
 import { useRouter } from 'expo-router'
@@ -7,11 +8,9 @@ import {
   Alert,
   Image,
   Linking,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native'
@@ -19,53 +18,47 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-message'
 
 import {
-  BlocklistSheet,
   ContactSheet,
-  MyCodeSheet,
-  OptionPickerSheet,
   PermissionLedgerSheet,
   ProSheet,
   QrScannerSheet,
 } from '@/components/account/AccountSheets'
-import { isValidEmail, updateEmailAddress } from '@/lib/auth'
-import { LANGUAGES, TIME_ZONES, detectedTimezone, rateAppUrl } from '@/lib/constants'
-import { deactivateAccount, updateLanguage, updateTimezone } from '@/lib/supabase/account'
-import { deleteAccount, getProfile, saveProfile, uploadAvatar } from '@/lib/supabase/profile'
+import { rateAppUrl } from '@/lib/constants'
+import { getProfile, saveProfile, uploadAvatar } from '@/lib/supabase/profile'
 import { useAuthStore } from '@/store/authStore'
-import { useCurrencyStore } from '@/store/currencyStore'
 
-const MAX_NAME_LENGTH = 30
-const DEFAULT_AVATAR = 'https://api.dicebear.com/7.x/initials/png?seed='
+// Palette sampled from the Figma "Account" frames (nodes 3:52733 / 3:53793).
+const COLORS = {
+  ink: '#141414',
+  gray: '#6B6B6B',
+  blue: '#3273CD',
+  red: '#F06767',
+  bannerGreen: '#D7E4A5',
+  screenBg: '#F3F4F5',
+}
 
+/**
+ * Account tab — mirrors Figma frame 3:52733: header, "Account" title,
+ * compact profile row (photo + name/email + Edit), Pro banner, then the
+ * icon menu list. Field-level editing (name, email, phone, password,
+ * timezone, currency, language, blocklist, deactivate) lives in
+ * /account-settings.
+ */
 export default function AccountScreen() {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const user = useAuthStore(s => s.user)
   const logout = useAuthStore(s => s.logout)
-  const { current, supported, setCurrency } = useCurrencyStore()
 
   const [displayName, setDisplayName] = useState('')
   const [avatarUri, setAvatarUri] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
-  const [showCurrencyModal, setShowCurrencyModal] = useState(false)
-  const [nameEditing, setNameEditing] = useState(false)
 
-  // Account email (recovery/receipts — sign-in is phone-only)
-  const [showEmailModal, setShowEmailModal] = useState(false)
-  const [emailDraft, setEmailDraft] = useState('')
-  const [credentialBusy, setCredentialBusy] = useState(false)
-
-  // v0.3 sheets + preferences
+  // v0.3 sheets retained from the previous design
   const [showLedger, setShowLedger] = useState(false)
-  const [showBlocklist, setShowBlocklist] = useState(false)
-  const [showLanguage, setShowLanguage] = useState(false)
-  const [showTimezone, setShowTimezone] = useState(false)
   const [showPro, setShowPro] = useState(false)
-  const [showMyCode, setShowMyCode] = useState(false)
   const [showScanner, setShowScanner] = useState(false)
   const [showContact, setShowContact] = useState(false)
-  const [language, setLanguage] = useState('en')
-  const [timezone, setTimezone] = useState(detectedTimezone() ?? 'Asia/Kolkata')
 
   useEffect(() => {
     if (!user?.id) return
@@ -73,14 +66,10 @@ export default function AccountScreen() {
       if (!profile) return
       if (profile.full_name) setDisplayName(profile.full_name)
       if (profile.avatar_url) setAvatarUri(profile.avatar_url)
-      const lang = (profile as { language?: string | null }).language
-      const tz = (profile as { timezone?: string | null }).timezone
-      if (lang) setLanguage(lang)
-      if (tz) setTimezone(tz)
     })
   }, [user?.id])
 
-  // ── Avatar ───────────────────────────────────────────────────────────────
+  // ── Avatar (camera badge on the profile row) ─────────────────────────────
 
   const handleAvatarPress = () => {
     Alert.alert('Change Photo', 'Choose how to update your avatar', [
@@ -97,7 +86,7 @@ export default function AccountScreen() {
       return
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
@@ -150,81 +139,7 @@ export default function AccountScreen() {
     setIsSaving(false)
   }
 
-  // ── Name ─────────────────────────────────────────────────────────────────
-
-  const handleNameSave = async () => {
-    if (!user || !displayName.trim()) return
-    setIsSaving(true)
-    const { success, error } = await saveProfile(user.id, { full_name: displayName.trim() })
-    if (!success) {
-      Toast.show({ type: 'error', text1: 'Save failed', text2: error })
-    } else {
-      const profile = await getProfile(user.id)
-      if (profile?.full_name) setDisplayName(profile.full_name)
-      Toast.show({ type: 'success', text1: 'Name updated' })
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    }
-    setNameEditing(false)
-    setIsSaving(false)
-  }
-
-  // ── Currency ─────────────────────────────────────────────────────────────
-
-  const handleCurrencySelect = async (code: string) => {
-    if (!user) return
-    setShowCurrencyModal(false)
-    const { error } = await setCurrency(user.id, code)
-    if (error) {
-      Toast.show({ type: 'error', text1: 'Failed to update currency' })
-    } else {
-      Toast.show({ type: 'success', text1: `Currency set to ${code}` })
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    }
-  }
-
-  // ── Account email ────────────────────────────────────────────────────────
-
-  const openEmailModal = () => {
-    setEmailDraft(user?.email ?? '')
-    setShowEmailModal(true)
-  }
-
-  const handleEmailSave = async () => {
-    if (!isValidEmail(emailDraft)) {
-      Toast.show({ type: 'error', text1: 'Enter a valid email address' })
-      return
-    }
-    if (emailDraft.trim() === (user?.email ?? '')) {
-      setShowEmailModal(false)
-      return
-    }
-    setCredentialBusy(true)
-    const { success, error } = await updateEmailAddress(emailDraft)
-    setCredentialBusy(false)
-    if (!success) {
-      Toast.show({ type: 'error', text1: 'Could not update email', text2: error })
-    } else {
-      Toast.show({ type: 'success', text1: 'Email updated' })
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      setShowEmailModal(false)
-    }
-  }
-
-  // ── Preferences: language / time zone ────────────────────────────────────
-
-  const handleSelectLanguage = async (code: string) => {
-    setLanguage(code)
-    if (!user?.id) return
-    const ok = await updateLanguage(user.id, code)
-    if (!ok) Toast.show({ type: 'error', text1: 'Could not save language' })
-  }
-
-  const handleSelectTimezone = async (id: string) => {
-    setTimezone(id)
-    if (!user?.id) return
-    const ok = await updateTimezone(user.id, id)
-    if (!ok) Toast.show({ type: 'error', text1: 'Could not save time zone' })
-  }
+  // ── Menu actions ─────────────────────────────────────────────────────────
 
   const handleRateApp = async () => {
     try {
@@ -233,37 +148,6 @@ export default function AccountScreen() {
       Toast.show({ type: 'error', text1: 'Could not open the store' })
     }
   }
-
-  // ── Deactivate account ───────────────────────────────────────────────────
-
-  const handleDeactivate = () => {
-    Alert.alert(
-      'Deactivate your account',
-      'Your profile stops appearing in searches, contacts and QR scans. Splits and history are kept. Reactivation is via support (support@squaredsplit.app).',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Deactivate',
-          style: 'destructive',
-          onPress: async () => {
-            if (!user) return
-            setIsSaving(true)
-            const { success, error } = await deactivateAccount(user.id)
-            setIsSaving(false)
-            if (!success) {
-              Toast.show({ type: 'error', text1: 'Could not deactivate', text2: error })
-              return
-            }
-            Toast.show({ type: 'success', text1: 'Account deactivated' })
-            await logout()
-            router.replace('/(auth)/login')
-          },
-        },
-      ]
-    )
-  }
-
-  // ── Logout ───────────────────────────────────────────────────────────────
 
   const handleLogout = () => {
     Alert.alert('Sign out', 'Are you sure you want to sign out?', [
@@ -279,478 +163,317 @@ export default function AccountScreen() {
     ])
   }
 
-  // ── Delete account ───────────────────────────────────────────────────────
-
-  const handleDeleteAccount = () => {
-    Alert.alert(
-      'Delete account',
-      'This will permanently delete your account and all data. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            if (!user) return
-            setIsSaving(true)
-            const { success, error } = await deleteAccount(user.id)
-            setIsSaving(false)
-            if (!success) {
-              Toast.show({
-                type: 'error',
-                text1: 'Could not delete account',
-                text2: error ?? 'Please try again or contact support.',
-              })
-            } else {
-              // Session will be invalidated by the Edge Function;
-              // authStore SIGNED_OUT handler handles cleanup and navigation.
-              Toast.show({ type: 'success', text1: 'Account deleted' })
-            }
-          },
-        },
-      ]
-    )
-  }
-
   // ── Render ────────────────────────────────────────────────────────────────
 
-  const avatarSource = avatarUri
-    ? { uri: avatarUri }
-    : { uri: `${DEFAULT_AVATAR}${encodeURIComponent(displayName || 'U')}` }
+  const initials = (displayName || 'U')
+    .split(' ')
+    .map(p => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
 
-  const phone = user?.phone ?? '—'
+  const menu = [
+    {
+      icon: 'shield-checkmark' as const,
+      label: 'Permission ledger',
+      onPress: () => setShowLedger(true),
+    },
+    { icon: 'qr-code-outline' as const, label: 'Scan code', onPress: () => setShowScanner(true) },
+    { icon: 'ticket' as const, label: 'SquaredSplit Pro', onPress: () => setShowPro(true) },
+    { icon: 'thumbs-up' as const, label: 'Rate SquaredSplit', onPress: handleRateApp },
+    { icon: 'call' as const, label: 'Contact us', onPress: () => setShowContact(true) },
+  ]
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 40 },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* ── Avatar ── */}
-      <TouchableOpacity
-        style={styles.avatarWrapper}
-        onPress={handleAvatarPress}
-        accessibilityRole="button"
-        accessibilityLabel="Change profile photo"
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
       >
-        {isSaving ? (
-          <View style={[styles.avatar, styles.avatarLoading]}>
-            <ActivityIndicator color="#6B6B6B" />
-          </View>
-        ) : (
-          <Image source={avatarSource} style={styles.avatar} />
-        )}
-        <View style={styles.avatarBadge}>
-          <Text style={styles.avatarBadgeText}>📷</Text>
-        </View>
-      </TouchableOpacity>
-
-      {/* ── Name ── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Display name</Text>
-        {nameEditing ? (
-          <View style={styles.nameEditRow}>
-            <TextInput
-              style={styles.nameInput}
-              value={displayName}
-              onChangeText={setDisplayName}
-              maxLength={MAX_NAME_LENGTH}
-              autoFocus
-              autoCapitalize="words"
-              autoCorrect={false}
-              returnKeyType="done"
-              onSubmitEditing={handleNameSave}
-            />
-            <TouchableOpacity style={styles.saveBtn} onPress={handleNameSave} disabled={isSaving}>
-              {isSaving ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Text style={styles.saveBtnText}>Save</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity style={styles.fieldRow} onPress={() => setNameEditing(true)}>
-            <Text style={styles.fieldValue}>{displayName || '—'}</Text>
-            <Text style={styles.editHint}>Edit</Text>
+        {/* ── Header: bell + search ── */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.headerIcon}
+            onPress={() => router.push('/notifications')}
+            accessibilityRole="button"
+            accessibilityLabel="Notifications"
+          >
+            <View>
+              <Ionicons name="notifications-outline" size={26} color={COLORS.ink} />
+              <View style={styles.bellDot} />
+            </View>
           </TouchableOpacity>
-        )}
-      </View>
-
-      {/* ── Phone ── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Phone number</Text>
-        <View style={styles.fieldRow}>
-          <Text style={styles.fieldValue}>{phone}</Text>
+          <TouchableOpacity
+            style={styles.headerIcon}
+            accessibilityRole="button"
+            accessibilityLabel="Search"
+          >
+            <Ionicons name="search" size={26} color={COLORS.ink} />
+          </TouchableOpacity>
         </View>
-      </View>
 
-      {/* ── Email ── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Email</Text>
-        <TouchableOpacity style={styles.fieldRow} onPress={openEmailModal}>
-          <Text style={styles.fieldValue}>{user?.email ?? 'Add an email'}</Text>
-          <Text style={styles.editHint}>{user?.email ? 'Edit' : 'Add'}</Text>
-        </TouchableOpacity>
-      </View>
+        {/* ── Title ── */}
+        <Text style={styles.title}>Account</Text>
 
-      {/* ── Currency ── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Currency</Text>
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowCurrencyModal(true)}>
-          <Text style={styles.fieldValue}>
-            {current.symbol} {current.code} — {current.name}
-          </Text>
-          <Text style={styles.editHint}>Change</Text>
-        </TouchableOpacity>
-      </View>
+        {/* ── Profile row ── */}
+        <View style={styles.profileRow}>
+          <TouchableOpacity
+            onPress={handleAvatarPress}
+            accessibilityRole="button"
+            accessibilityLabel="Change profile photo"
+            style={styles.avatarWrap}
+          >
+            {isSaving ? (
+              <View style={[styles.avatar, styles.avatarLoading]}>
+                <ActivityIndicator color={COLORS.gray} />
+              </View>
+            ) : avatarUri ? (
+              <Image source={{ uri: avatarUri }} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatar, styles.avatarFallback]}>
+                <Text style={styles.avatarInitials}>{initials}</Text>
+              </View>
+            )}
+            <View style={styles.cameraBadge}>
+              <Ionicons name="camera" size={12} color={COLORS.ink} />
+            </View>
+          </TouchableOpacity>
 
-      {/* ── Preferences ── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Preferences</Text>
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowLanguage(true)}>
-          <Text style={styles.fieldValue}>
-            {LANGUAGES.find(l => l.code === language)?.label ?? 'English (default)'}
-          </Text>
-          <Text style={styles.editHint}>Change</Text>
-        </TouchableOpacity>
-        <View style={{ height: 8 }} />
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowTimezone(true)}>
-          <Text style={styles.fieldValue}>
-            {TIME_ZONES.find(t => t.id === timezone)?.label ?? timezone}
-          </Text>
-          <Text style={styles.editHint}>Change</Text>
-        </TouchableOpacity>
-      </View>
+          <View style={styles.profileMeta}>
+            <Text style={styles.profileName} numberOfLines={1}>
+              {displayName || '—'}
+            </Text>
+            <Text style={styles.profileEmail} numberOfLines={1}>
+              {user?.email || 'Add your email in settings'}
+            </Text>
+          </View>
 
-      {/* ── Privacy & safety ── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Privacy & safety</Text>
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowLedger(true)}>
-          <Text style={styles.fieldValue}>Permission ledger</Text>
-          <Text style={styles.editHint}>View</Text>
-        </TouchableOpacity>
-        <View style={{ height: 8 }} />
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowBlocklist(true)}>
-          <Text style={styles.fieldValue}>Blocked accounts</Text>
-          <Text style={styles.editHint}>Manage</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* ── SquaredSplit Pro ── */}
-      <TouchableOpacity style={styles.proCard} onPress={() => setShowPro(true)}>
-        <Text style={styles.proEmoji}>✦</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.proTitle}>Do more with SquaredSplit Pro</Text>
-          <Text style={styles.proBody}>Advanced agreements, exports & priority nudges</Text>
+          <TouchableOpacity onPress={() => router.push('/account-settings')}>
+            <Text style={styles.editLink}>Edit</Text>
+          </TouchableOpacity>
         </View>
-        <Text style={styles.proChevron}>›</Text>
-      </TouchableOpacity>
 
-      {/* ── More ── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>More</Text>
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowScanner(true)}>
-          <Text style={styles.fieldValue}>Scan code</Text>
-          <Text style={styles.editHint}>Scan</Text>
-        </TouchableOpacity>
-        <View style={{ height: 8 }} />
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowMyCode(true)}>
-          <Text style={styles.fieldValue}>My code</Text>
-          <Text style={styles.editHint}>Share</Text>
-        </TouchableOpacity>
-        <View style={{ height: 8 }} />
-        <TouchableOpacity style={styles.fieldRow} onPress={() => setShowContact(true)}>
-          <Text style={styles.fieldValue}>Contact us</Text>
-          <Text style={styles.editHint}>Email</Text>
-        </TouchableOpacity>
-        <View style={{ height: 8 }} />
-        <TouchableOpacity style={styles.fieldRow} onPress={handleRateApp}>
-          <Text style={styles.fieldValue}>Rate SquaredSplit</Text>
-          <Text style={styles.editHint}>★★★</Text>
-        </TouchableOpacity>
-      </View>
+        {/* ── Pro banner ── */}
+        <View style={styles.proBanner}>
+          <View style={styles.proTop}>
+            <View style={styles.proLogo}>
+              <Text style={styles.proLogoLine1}>Squared</Text>
+              <Text style={styles.proLogoLine2}>Sp∕it</Text>
+            </View>
+            <Text style={styles.proCopy}>Advanced agreements, exports & priority nudges</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.proCta}
+            activeOpacity={0.85}
+            onPress={() => setShowPro(true)}
+          >
+            <Text style={styles.proCtaText}>Do more with SquaredSplit Pro</Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* ── Logout ── */}
-      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <Text style={styles.logoutText}>Sign out</Text>
-      </TouchableOpacity>
+        {/* ── Menu list ── */}
+        <View style={styles.menu}>
+          {menu.map(item => (
+            <TouchableOpacity
+              key={item.label}
+              style={styles.menuRow}
+              onPress={item.onPress}
+              activeOpacity={0.6}
+            >
+              <View style={styles.menuIconWrap}>
+                <Ionicons name={item.icon} size={22} color={COLORS.ink} />
+              </View>
+              <Text style={styles.menuLabel}>{item.label}</Text>
+              <Ionicons name="chevron-forward" size={20} color={COLORS.ink} />
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity style={styles.menuRow} onPress={handleLogout} activeOpacity={0.6}>
+            <View style={styles.menuIconWrap}>
+              <Ionicons name="log-out-outline" size={22} color={COLORS.red} />
+            </View>
+            <Text style={[styles.menuLabel, { color: COLORS.red }]}>Logout</Text>
+            <Ionicons name="chevron-forward" size={20} color={COLORS.ink} />
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
 
-      {/* ── Delete account ── */}
-      <TouchableOpacity style={styles.deleteButton} onPress={handleDeleteAccount}>
-        <Text style={styles.deleteText}>Delete account</Text>
-      </TouchableOpacity>
-
-      {/* ── Deactivate account ── */}
-      <TouchableOpacity style={styles.deleteButton} onPress={handleDeactivate}>
-        <Text style={styles.deactivateText}>Deactivate account</Text>
-      </TouchableOpacity>
-
-      {/* ── v0.3 sheets ── */}
+      {/* ── Sheets (flows unchanged from v0.3) ── */}
       <PermissionLedgerSheet visible={showLedger} onClose={() => setShowLedger(false)} />
-      <BlocklistSheet visible={showBlocklist} onClose={() => setShowBlocklist(false)} />
-      <OptionPickerSheet
-        visible={showLanguage}
-        title="Select language"
-        options={LANGUAGES.map(l => ({ id: l.code, label: `${l.native} — ${l.label}` }))}
-        selectedId={language}
-        onSelect={id => void handleSelectLanguage(id)}
-        onClose={() => setShowLanguage(false)}
-      />
-      <OptionPickerSheet
-        visible={showTimezone}
-        title="Time zone"
-        options={TIME_ZONES}
-        selectedId={timezone}
-        onSelect={id => void handleSelectTimezone(id)}
-        onClose={() => setShowTimezone(false)}
-      />
       <ProSheet visible={showPro} onClose={() => setShowPro(false)} />
-      <MyCodeSheet visible={showMyCode} onClose={() => setShowMyCode(false)} />
       <QrScannerSheet visible={showScanner} onClose={() => setShowScanner(false)} />
       <ContactSheet visible={showContact} onClose={() => setShowContact(false)} />
-
-      {/* ── Email edit modal ── */}
-      <Modal
-        visible={showEmailModal}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setShowEmailModal(false)}
-      >
-        <View style={[styles.modalContainer, { paddingTop: insets.top + 16 }]}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{user?.email ? 'Change email' : 'Add email'}</Text>
-            <TouchableOpacity onPress={() => setShowEmailModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.credentialHint}>
-            Used for account recovery and receipts. Sign-in stays on your phone number.
-          </Text>
-          <TextInput
-            style={styles.credentialInput}
-            value={emailDraft}
-            onChangeText={setEmailDraft}
-            placeholder="you@example.com"
-            placeholderTextColor="#9CA3AF"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            autoFocus
-            accessibilityLabel="New email address"
-          />
-          <TouchableOpacity
-            style={[styles.credentialSaveBtn, credentialBusy && styles.credentialSaveDisabled]}
-            onPress={handleEmailSave}
-            disabled={credentialBusy}
-          >
-            {credentialBusy ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Text style={styles.credentialSaveText}>Save email</Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      </Modal>
-
-      {/* ── Currency picker modal ── */}
-      <Modal
-        visible={showCurrencyModal}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setShowCurrencyModal(false)}
-      >
-        <View style={[styles.modalContainer, { paddingTop: insets.top + 16 }]}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Select Currency</Text>
-            <TouchableOpacity onPress={() => setShowCurrencyModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {supported.map(c => (
-              <TouchableOpacity
-                key={c.code}
-                style={[styles.currencyRow, c.code === current.code && styles.currencyRowActive]}
-                onPress={() => handleCurrencySelect(c.code)}
-              >
-                <Text style={styles.currencySymbol}>{c.symbol}</Text>
-                <View style={styles.currencyInfo}>
-                  <Text style={styles.currencyCode}>{c.code}</Text>
-                  <Text style={styles.currencyName}>{c.name}</Text>
-                </View>
-                {c.code === current.code && <Text style={styles.currencyCheck}>✓</Text>}
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-      </Modal>
-    </ScrollView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F3F4F5' },
-  content: { paddingHorizontal: 24, alignItems: 'center' },
-  avatarWrapper: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    marginBottom: 24,
-    position: 'relative',
+  screen: {
+    flex: 1,
+    backgroundColor: COLORS.screenBg,
   },
-  avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: '#E5E7EB',
+  content: {
+    paddingHorizontal: 24,
   },
-  avatarLoading: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#E5E7EB',
-  },
-  avatarBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#141414',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#F3F4F5',
-  },
-  avatarBadgeText: { fontSize: 12 },
-  section: { width: '100%', marginBottom: 16 },
-  sectionLabel: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  fieldRow: {
+  header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    marginTop: 8,
   },
-  fieldValue: { fontSize: 15, color: '#141414', flex: 1 },
-  editHint: { fontSize: 13, color: '#3B82F6', fontWeight: '500' },
-  fieldHint: { fontSize: 12, color: '#9CA3AF', marginTop: 6, marginLeft: 4 },
-  credentialHint: { fontSize: 13, color: '#6B6B6B', marginBottom: 16, lineHeight: 18 },
-  credentialInput: {
-    height: 52,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: '#141414',
-    backgroundColor: '#FFFFFF',
-  },
-  credentialInputSpaced: { marginTop: 10 },
-  credentialSaveBtn: {
-    height: 52,
-    backgroundColor: '#141414',
-    borderRadius: 12,
+  headerIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
     justifyContent: 'center',
+  },
+  bellDot: {
+    position: 'absolute',
+    top: 3,
+    right: 7,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#F06767',
+  },
+  title: {
+    fontFamily: 'Nunito_800ExtraBold',
+    fontSize: 34,
+    lineHeight: 46,
+    color: COLORS.ink,
+    marginTop: 16,
+  },
+  profileRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     marginTop: 20,
   },
-  credentialSaveDisabled: { backgroundColor: '#9CA3AF' },
-  credentialSaveText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
-  nameEditRow: { flexDirection: 'row', gap: 8 },
-  nameInput: {
-    flex: 1,
-    height: 48,
-    borderWidth: 1,
-    borderColor: '#141414',
+  avatarWrap: {
+    width: 62,
+    height: 62,
+  },
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+  },
+  avatarLoading: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E5E7EB',
+  },
+  avatarFallback: {
+    backgroundColor: '#E91E63',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitials: {
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 19,
+    color: '#FFFFFF',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 1,
+    width: 23,
+    height: 23,
     borderRadius: 12,
-    paddingHorizontal: 16,
+    backgroundColor: '#EAF3FF',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileMeta: {
+    flex: 1,
+    marginLeft: 14,
+    marginRight: 8,
+  },
+  profileName: {
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 21,
+    lineHeight: 28,
+    color: COLORS.ink,
+  },
+  profileEmail: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 14,
+    color: COLORS.gray,
+    marginTop: 1,
+  },
+  editLink: {
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 17,
+    color: COLORS.blue,
+  },
+  proBanner: {
+    backgroundColor: COLORS.bannerGreen,
+    borderRadius: 22,
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    paddingBottom: 18,
+    marginTop: 28,
+  },
+  proTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  proLogo: {
+    marginRight: 16,
+  },
+  proLogoLine1: {
+    fontFamily: 'Nunito_800ExtraBold',
+    fontSize: 26,
+    lineHeight: 29,
+    color: COLORS.ink,
+    letterSpacing: -0.5,
+  },
+  proLogoLine2: {
+    fontFamily: 'Nunito_800ExtraBold',
+    fontSize: 35,
+    lineHeight: 37,
+    color: COLORS.ink,
+    letterSpacing: -0.5,
+  },
+  proCopy: {
+    flex: 1,
+    fontFamily: 'Nunito_400Regular',
     fontSize: 15,
-    color: '#141414',
-    backgroundColor: '#FFFFFF',
+    lineHeight: 21,
+    color: '#43492B',
   },
-  saveBtn: {
-    height: 48,
-    paddingHorizontal: 20,
-    backgroundColor: '#141414',
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  saveBtnText: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
-  logoutButton: {
-    width: '100%',
-    height: 52,
-    backgroundColor: '#141414',
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 32,
-  },
-  logoutText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
-  deleteButton: {
-    width: '100%',
-    height: 52,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  deleteText: { fontSize: 14, color: '#EF4444' },
-  deactivateText: { fontSize: 14, color: '#DE8334' },
-  proCard: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#F9F0BF',
+  proCta: {
+    backgroundColor: COLORS.ink,
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-    marginTop: 8,
+    height: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
   },
-  proEmoji: { fontSize: 24 },
-  proTitle: { fontSize: 15, fontWeight: '700', color: '#141414' },
-  proBody: { fontSize: 12, color: '#6B6B6B', marginTop: 2 },
-  proChevron: { fontSize: 22, color: '#141414' },
-  modalContainer: {
+  proCtaText: {
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 17,
+    color: '#FFFFFF',
+  },
+  menu: {
+    marginTop: 12,
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 15,
+  },
+  menuIconWrap: {
+    width: 30,
+    alignItems: 'center',
+  },
+  menuLabel: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 20,
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 18,
+    color: COLORS.ink,
+    marginLeft: 14,
   },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  modalTitle: { fontSize: 18, fontWeight: '600', color: '#141414' },
-  modalClose: { fontSize: 18, color: '#6B6B6B', padding: 4 },
-  currencyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F5',
-  },
-  currencyRowActive: { backgroundColor: '#F9F0BF', borderRadius: 8, paddingHorizontal: 8 },
-  currencySymbol: { fontSize: 20, width: 36, textAlign: 'center' },
-  currencyInfo: { flex: 1, marginLeft: 8 },
-  currencyCode: { fontSize: 15, fontWeight: '600', color: '#141414' },
-  currencyName: { fontSize: 12, color: '#6B6B6B' },
-  currencyCheck: { fontSize: 16, color: '#141414', fontWeight: '700' },
 })

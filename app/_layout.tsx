@@ -86,6 +86,7 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="notifications" />
               <Stack.Screen name="dashboard" />
+              <Stack.Screen name="account-settings" />
             </Stack.Protected>
 
             {/* Authenticated + not onboarded → setup profile */}
