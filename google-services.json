@@ -1,39 +1,28 @@
 {
   "project_info": {
-    "project_number": "1050000000000",
-    "project_id": "squaredsplit-qa-placeholder",
-    "storage_bucket": "squaredsplit-qa-placeholder.appspot.com"
+    "project_number": "69185953965",
+    "project_id": "squaredsplit",
+    "storage_bucket": "squaredsplit.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1050000000000:android:0aa111bbb222ccc333dd",
+        "mobilesdk_app_id": "1:69185953965:android:73aa14ba3505648f96e624",
         "android_client_info": {
-          "package_name": "com.squaredsplit.app.dev"
+          "package_name": "com.sqauredsplit.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD0mmyKeyPlaceholderForQA0000000"
+          "current_key": "AIzaSyDdPBJovZXZryjNNlFDFHWzCdlTKKJmJow"
         }
       ],
-      "services": {}
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:1050000000000:android:1bb222ccc333ddd444ee",
-        "android_client_info": {
-          "package_name": "com.squaredsplit.app"
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
         }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyD0mmyKeyPlaceholderForQA0000000"
-        }
-      ],
-      "services": {}
+      }
     }
   ],
   "configuration_version": "1"
