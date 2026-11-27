@@ -186,6 +186,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     './plugins/withAndroidReadContacts.js',
+    // Xcode 27 (image=latest) hard-errors on pod deployment targets < 15.0.
+    './plugins/withPodfileMinDeploymentTarget.js',
     ['expo-build-properties', { ios: { deploymentTarget: '15.1', useFrameworks: 'dynamic' } }],
     ['@react-native-firebase/app', { googleServicesFile: './google-services.json' }],
     './plugins/withSceneLifecycle.js',
