@@ -8,8 +8,6 @@
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
-      // Env vars (EXPO_PUBLIC_SUPABASE_*, APP_ENV, …) come from the linked
-      // "development" EAS environment (eas env:list --environment development).
       "environment": "development"
     },
     "ios-simulator": {
@@ -18,7 +16,6 @@
         "simulator": true
       }
     },
-    // QA / internal testing builds. Distribution: install via link.
     "staging": {
       "distribution": "internal",
       "channel": "staging",
@@ -28,24 +25,20 @@
       },
       "autoIncrement": true
     },
-    // Store builds. Run with the auto-submit flag to push the finished
-    // artifacts to the stores (npm run build:production does this):
-    //   eas build --profile production --platform all --auto-submit
-    // iOS lands in TestFlight, Android in the Play internal testing track.
-    //
-    // APP_ENV is pinned here (not just in the linked EAS environment) because
-    // app.config.ts derives the bundle identifier from it during config
-    // resolution — a production build that evaluated as "development" shipped
-    // with the .dev bundle id once already.
-    // Dev-environment APK for phone testing (installs alongside production)
     "preview": {
       "distribution": "internal",
       "channel": "preview",
       "environment": "development",
-      "env": { "APP_ENV": "development" },
-      "android": { "buildType": "apk" },
+      "env": {
+        "APP_ENV": "development"
+      },
+      "android": {
+        "buildType": "apk"
+      },
       "autoIncrement": true
     },
+    // Store builds — real users. APP_ENV is pinned here (not just the linked
+    // environment) because app.config derives the bundle identifier from it.
     "production": {
       "autoIncrement": true,
       "channel": "production",
@@ -53,28 +46,35 @@
       "env": {
         "APP_ENV": "production"
       }
+    },
+    // QA — TestFlight + tester builds for the client: real bundle id, but
+    // pointed at the DEVELOPMENT backend where the demo universe lives.
+    "qa": {
+      "distribution": "store",
+      "channel": "qa",
+      "environment": "development",
+      "env": {
+        "APP_ENV": "qa"
+      },
+      "autoIncrement": true
     }
   },
   "submit": {
     "production": {
       "ios": {
-        // Apple ID used by EAS Submit for App Store Connect access.
         "appleId": "pedapati.basanth@gmail.com",
         "appleTeamId": "GDG397AAU5",
-        // Apple ID of the com.squaredsplit.app record in App Store Connect.
-        // Pinning this makes submits independent of local APP_ENV — without
-        // it, eas submit evaluates app.config.ts in the local shell and can
-        // target the wrong (dev) app record.
         "ascAppId": "6801000587"
       },
       "android": {
-        // Play Console → Setup → API access → service account JSON key.
-        // The service account must be invited to the app with
-        // "Release to testing tracks" permission.
         "serviceAccountKeyPath": "./google-services.json",
-        // Internal testing track — no review, testers get updates in minutes.
         "track": "internal",
         "releaseStatus": "draft"
+      }
+    },
+    "qa": {
+      "ios": {
+        "ascAppId": "6801000587"
       }
     }
   }

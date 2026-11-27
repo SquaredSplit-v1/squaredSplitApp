@@ -40,6 +40,19 @@ const envConfig = {
     phoneAuthUrl: 'https://clrnrpxxcpxhwsyseqyd.supabase.co/functions/v1/phone-auth',
     icon: './assets/icon.png',
   },
+  // QA — TestFlight + tester APKs for the client. Real bundle id (so it rides
+  // the existing App Store record for TestFlight) but pointed at the
+  // DEVELOPMENT backend, where the seeded demo universe lives. Production
+  // stays reserved for real users.
+  qa: {
+    name: 'SquaredSplit (QA)',
+    bundleIdentifier: 'com.squaredsplit.app',
+    androidPackage: 'com.squaredsplit.app',
+    supabaseUrl: 'https://bwkgphgnrrwczxkfeanz.supabase.co',
+    supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+    phoneAuthUrl: 'https://bwkgphgnrrwczxkfeanz.supabase.co/functions/v1/phone-auth',
+    icon: './assets/icon-dev.png',
+  },
 } as const
 
 type Env = keyof typeof envConfig
