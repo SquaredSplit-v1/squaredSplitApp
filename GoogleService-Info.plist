@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyBExrxaZWk-kXsUZtQycO7IIUnbDpJrZ1g</string>
+	<string>AIzaSyBw6Uo3HC2LHs2ESYljio8dpDOVEzx-KQw</string>
 	<key>GCM_SENDER_ID</key>
-	<string>69185953965</string>
+	<string>80767923078</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.squaredsplit.app</string>
 	<key>PROJECT_ID</key>
-	<string>squaredsplit</string>
+	<string>squaredsplit-app</string>
 	<key>STORAGE_BUCKET</key>
-	<string>squaredsplit.firebasestorage.app</string>
+	<string>squaredsplit-app.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:69185953965:ios:dd5fd43c8e691d9b96e624</string>
+	<string>1:80767923078:ios:afdb2fb268427f16c6b207</string>
 </dict>
 </plist>

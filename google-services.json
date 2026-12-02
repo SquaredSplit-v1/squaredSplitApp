@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "69185953965",
-    "project_id": "squaredsplit",
-    "storage_bucket": "squaredsplit.firebasestorage.app"
+    "project_number": "80767923078",
+    "project_id": "squaredsplit-app",
+    "storage_bucket": "squaredsplit-app.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:69185953965:android:73aa14ba3505648f96e624",
+        "mobilesdk_app_id": "1:80767923078:android:a3ade9ffd159e912c6b207",
         "android_client_info": {
           "package_name": "com.squaredsplit.app"
         }
@@ -15,7 +15,26 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDdPBJovZXZryjNNlFDFHWzCdlTKKJmJow"
+          "current_key": "AIzaSyC98YdhlRLmMh8vEefNFUw0chZQMDkvg-g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80767923078:android:a027985c4b4aff6ac6b207",
+        "android_client_info": {
+          "package_name": "com.squaredsplit.app.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC98YdhlRLmMh8vEefNFUw0chZQMDkvg-g"
         }
       ],
       "services": {
